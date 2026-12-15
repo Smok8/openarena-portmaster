@@ -1,6 +1,9 @@
 # 🏟️ OpenArena para PortMaster
 
-📸 Capturas en la release. Web oficial: https://openarena.ws/
+![OpenArena 0.8.8 en partida](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/OpenArena_0.8.8_rocket.jpg/250px-OpenArena_0.8.8_rocket.jpg)
+
+📸 Captura del juego 0.8.8 (Wikimedia Commons); la captura real en la
+RG40XX H va en la release. Web oficial: https://openarena.ws/
 
 Gracias al equipo de OpenArena y a ioquake3 por crear el juego y publicar
 su código. OpenArena 0.8.8 compilado para aarch64 (H700: RG40XX H y
@@ -11,14 +14,14 @@ no está probado todavía. Juego en inglés y controles twin-stick.
 > **Licencia limpia:** código y recursos son GPL, así que el juego completo
 > va incluido en el paquete y se puede compartir tal cual.
 
-## Instalación
+## 📥 Instalación
 
 Copia `openarena-portmaster-v1.0.zip` sin descomprimir a la carpeta
 `ports/autoinstall/` de tu tarjeta (en Knulli: `/userdata/roms/ports/autoinstall/`)
 y abre PortMaster para que lo instale. Luego arranca **OpenArena** desde
 el menú Ports. Necesita dos sticks analógicos.
 
-## Controles
+## 🎮 Controles
 
 El mando se mapea con gptokeyb (`openarena/openarena.gptk`, editable);
 los binds del juego están en `openarena/baseoa/autoexec.cfg`.
@@ -56,17 +59,17 @@ lenta y precisa. Cada uno que la deje a su gusto. **No toques
 `mouse_scale` en `openarena/openarena.gptk`**: se multiplicaría con
 `sensitivity` y la mira se volvería loca.
 
-## Jugar contra bots (sin conexión)
+## 🤖 Jugar contra bots (sin conexión)
 
-Menú principal → **Un jugador** para la escalera de arenas, o partida
-personalizada (skirmish) para elegir modo, mapa y bots: deathmatch,
+Desde el menú principal, la escalera de arenas de un jugador, o la
+partida personalizada (skirmish) para elegir modo, mapa y bots: deathmatch,
 deathmatch por equipos, capturar la bandera, eliminación, dominación
 y más.
 
-## Jugar online
+## 🌐 Jugar online
 
-Con Wi-Fi conectado: **Multijugador** → buscar servidores o conectar por
-IP. El cliente puede crear partida local con bots; el online aún está
+Con Wi-Fi conectado, desde el menú multijugador: buscar servidores o
+conectar por IP. El cliente puede crear partida local con bots; el online aún está
 sin probar en hardware, feedback bienvenido.
 
 ## 🧩 Mods y contenido de la comunidad
@@ -96,11 +99,13 @@ de Quake 3 no es libre; para uso personal no hay problema.
 
 Detalle en `openarena/MODS.txt`.
 
-## Idioma
+## 🌍 Idioma
 
-El juego está en inglés.
+El juego está en inglés; solo los botones principales del menú están
+redibujados en español (`zzz-espanol.pk3`). El resto de textos de la
+interfaz sigue en inglés.
 
-## Notas técnicas
+## 🔧 Notas técnicas
 
 - OpenGL de escritorio mediante gl4es incluido (`gl4es.aarch64/`), sobre
   GLES 1.1 del Mali-G31. Renderer OpenGL 1.x de ioquake3, SDL2.
@@ -119,7 +124,11 @@ Port de Smok, hecho para aprender y compartir con amigos.
 
 ## 📦 Release v1.0
 
-`openarena-portmaster-v1.0.zip` — MD5 `ea89fff491396498f04a051ccbf5bd8f`. Parche desde v7 y mod OAX Beta 52 como paquetes aparte en la release.
+`openarena-portmaster-v1.0.zip` — MD5 `ea89fff491396498f04a051ccbf5bd8f`.
+Parche desde v7 (`openarena-parche-v1.0.zip`, MD5
+`7586e90b76a0e409d75873c17e6db370`) y mod OAX Beta 52
+(`openarena-mod-oaxB52.zip`, MD5 `e445ce8c06a583a64cb482540207a60f`)
+como paquetes aparte en la release.
 
 ## 🛠️ Cómo se hizo
 

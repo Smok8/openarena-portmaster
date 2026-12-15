@@ -1,7 +1,11 @@
-# OpenArena → PortMaster POC v1 (Smok)
+# OpenArena → PortMaster: diario técnico (Smok)
+
+> Diario histórico por versión, de la POC v1 a la v1.0. El estado
+> actual y la instalación están en [README.md](README.md) y el
+> proceso completo en [COMO-SE-HIZO.md](COMO-SE-HIZO.md).
 
 Objetivo: RG40XX H (H700, Mali-G31, 1 GB, Knulli, 640×480), twin-stick,
-bots offline. No publicado; POC para prueba en hardware de Gabriel.
+bots offline. No publicado; POC para prueba en hardware real.
 
 ## Verificación previa
 - PortMaster: sin resultados `site:portmaster.games OpenArena` el
@@ -15,7 +19,7 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
   (mirror tuxfamily, web oficial con error MySQL ese día).
 
 ## Motor
-- ioquake3 compilado nativo aarch64 en el Oracle de Gabriel
+- ioquake3 compilado nativo aarch64 en un servidor ARM (Oracle)
   (commit 52088b9, CMake 3.28.3 en espacio de usuario, gcc 11.4,
   -O2 -mcpu=cortex-a53): cliente + dedicado, renderer OpenGL1,
   sin HTTP/curl, sin opus/voip/mumble, vorbis/jpeg/zlib internos,
@@ -68,7 +72,7 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
 - Solo hardware RG40XX H puede probar: KMSDRM/gl4es/Mali fps, mando
   H700, audio real Knulli, autoinstall y portada en la biblioteca.
 
-## POC v2 (2026-12-14, log hardware Gabriel)
+## POC v2 (2026-12-14, log de hardware real)
 - v1 en RG40XX H: renderer/gl4es inicializa, luego recrea ventana/contexto
   y EGL Mali aborta `close_fd`, señal 6, exit 2.
 - Causa probable en código ioquake3: fullscreen SDL llama
@@ -85,7 +89,7 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
 - Oracle: bash -n y dedicado oa_dm1+bot exit 0 con autoexec v2.
   Cliente Mali/gl4es solo lo confirma hardware.
 
-## POC v3 (2026-12-14, log v2 Gabriel, renderer recompilado)
+## POC v3 (2026-12-14, log v2 de hardware real, renderer recompilado)
 - v2 borderless: SDL_CreateWindow failed mali-fbdev Can't create EGL
   window surface; reintentos gl4es y abort close_fd señal 6.
 - Causa en sdl_glimp.c: ventana SDL_WINDOW_HIDDEN (Mali fbdev no crea
@@ -102,7 +106,7 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
 - Oracle: dedicado oa_dm1+bot Sarge salida limpia. Cliente Mali solo
   lo confirma RG40XX H.
 
-## POC v4 (2026-12-14, log v3 Gabriel, receta SDL AssaultCube)
+## POC v4 (2026-12-14, log v3 de hardware real, receta SDL AssaultCube)
 - v3: SDL_CreateWindow failed mali-fbdev Can't create EGL window surface
   antes del banner gl4es; despues safe-mode recreaba EGL y abortaba
   close_fd señal 6.
@@ -122,12 +126,12 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
   lanzador, renderer, autoexec, instrucciones y parche 0002).
   Completa `openarena-portmaster-v4.zip` MD5
   `b02db7e474522eab50fd0b073362c8b7`, validador autoinstall OK,
-  auditoría DT_NEEDED sin faltantes. Entregada a Gabriel la noche del
+  auditoría DT_NEEDED sin faltantes. Entregada para prueba la noche del
   2026-12-14; dijo que seguiría sin prisa, quizá al día siguiente.
   Cliente Mali/gl4es, fps, mando y audio solo los confirma la RG40XX H.
 
-## v5 (2026-12-14, veredicto hardware Gabriel: funciona)
-- Gabriel probó la v4 en la RG40XX H: «its aliveee, funciona, muy
+## v5 (2026-12-14, veredicto en hardware real: funciona)
+- Probada la v4 en la RG40XX H: «its aliveee, funciona, muy
   buenos gráficos y va fluido». Único pero: la mira iba un poco lenta
   con sensitivity 3.0. Sin veredicto aún de sonido ni online.
 - Cambio v5, solo configuración: `seta sensitivity "4.5"` en
@@ -152,7 +156,7 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
   PortMaster de la consola (ausencia en catálogo público 2026-12-14).
 
 ## v6 (2026-12-14 noche, OA_MOD para mods totales)
-- Gabriel eligió preparar v6 pequeña con OA_MOD probada con OAX en el
+- Se preparó la v6 pequeña con OA_MOD probada con OAX en el
   Oracle. Sin recompilar y sin tocar lo que ya va fluido: diff de
   entradas contra v5 = solo OpenArena.sh y README.md cambiados +
   openarena/MODS.txt nuevo. Binarios, renderer, datos y
@@ -193,13 +197,13 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
   e987d5bd79cbf2f2eaef606cf195be85.
 
 ## v7 (2026-12-15): estela en el cielo + aviso skin
-- Vídeo de Gabriel en RG40XX H: cielo blanco/amarillo con estela HOM al mirar arriba, 58-60 fps; aviso `WARNING: no shader for surface ... in skin models/players/tony/upper_default.skin`.
+- Vídeo en RG40XX H: cielo blanco/amarillo con estela HOM al mirar arriba, 58-60 fps; aviso `WARNING: no shader for surface ... in skin models/players/tony/upper_default.skin`.
 - Causa estela: ioquake3 solo limpia profundidad; si el shader del cielo no pinta vía gl4es/Mali en ese mapa, queda el frame anterior. Arreglo en renderer (`patches/0003-mali-sky-colour-clear.patch`): limpiar también color (negro) cada frame en `RB_BeginDrawingView`. El cielo válido se dibuja encima; no hace falta `r_fastsky 1` ni quitar `LIBGL_BATCH`. Recompilado nativo aarch64 en Oracle, solo `renderer_opengl1.so`.
 - Causa aviso: `PRINT_DEVELOPER` en `tr_mesh.c`, visible por `developer 1` del lanzador. v7 pone `developer 0`. Skin Tony oficial solo define `u_body`; aviso inofensivo.
 - Completa v7 MD5 `43dae3b94c2bff950a72a6512dfc52a9`, parche v7 MD5 `72510fc8c49381c769f7e452d93e7af8`. Validador OK, diff v6→v7 solo OpenArena.sh/README/renderer. Oracle: dedicado oa_dm1 bot Sarge OK con renderer v7 presente; cielo/Mali solo hardware.
 
 ## v1.0 (2026-12-15): controles + publicación
-- Gabriel en hardware: cielo perfecto, sin aviso rojo. Aceptar era B y atrás A: gptokeyb nombra por posición (a=south=rótulo B, b=east=rótulo A); cruzado en openarena.gptk (a=esc, b=enter). Rótulo A confirma/salta, B atrás/pausa; resto igual.
+- En hardware: cielo perfecto, sin aviso rojo. Aceptar era B y atrás A: gptokeyb nombra por posición (a=south=rótulo B, b=east=rótulo A); cruzado en openarena.gptk (a=esc, b=enter). Rótulo A confirma/salta, B atrás/pausa; resto igual.
 - Select marcador desaparecía al soltar (+scores): toggle vstr oa_scores en autoexec.cfg, pulsar on/off. cg_drawFPS 0 en v1.0.
 - Completa openarena-portmaster-v1.0.zip 412.491.550 B, 39 entradas, MD5 ea89fff491396498f04a051ccbf5bd8f, SHA-256 5e73315536cb941519bf890a1898b90d770a7d97cfbecd46046f498436825091, validador OK, DT_NEEDED sin faltantes.
 - Parche v1.0 desde v7 MD5 7586e90b76a0e409d75873c17e6db370. Mod OAX aparte, Telegram largo/corto y github-repo/ listos. Oracle SSH rechazó clave en esta sesión: sin prueba Oracle nueva; binarios idénticos a v7 probada en hardware salvo config.
