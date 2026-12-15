@@ -1,0 +1,161 @@
+diff --git a/code/sdl/sdl_glimp.c b/code/sdl/sdl_glimp.c
+index d5c38f6..791d194 100644
+--- a/code/sdl/sdl_glimp.c
++++ b/code/sdl/sdl_glimp.c
+@@ -406,7 +406,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 	int samples;
+ 	int i = 0;
+ 	SDL_Surface *icon = NULL;
+-	Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL;
++	Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE; /* exact AssaultCube recipe proven on RG40XX H */
+ 	SDL_DisplayMode desktopMode;
+ 	int display = 0;
+ 	int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
+@@ -508,7 +508,8 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 
+ 	if( fullscreen )
+ 	{
+-		flags |= SDL_WINDOW_FULLSCREEN;
++		/* Native desktop fullscreen: no mode switch on Mali fbdev. */
++		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+ 		glConfig.isFullscreen = qtrue;
+ 	}
+ 	else
+@@ -519,17 +520,11 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		glConfig.isFullscreen = qfalse;
+ 	}
+ 
+-	colorBits = r_colorbits->value;
+-	if ((!colorBits) || (colorBits >= 32))
+-		colorBits = 24;
+-
+-	if (!r_depthbits->value)
+-		depthBits = 24;
+-	else
+-		depthBits = r_depthbits->value;
+-
+-	stencilBits = r_stencilbits->value;
+-	samples = r_ext_multisample->value;
++	/* Fixed Mali/gl4es-friendly attributes; ignore stale config values. */
++	colorBits = 24;
++	depthBits = 16;
++	stencilBits = 0; /* AssaultCube/Tux: stencil 8 made Mali fbdev reject EGL config */
++	samples = 0;
+ 
+ 	numContexts = 0;
+ 
+@@ -588,7 +583,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		numContexts++;
+ 	}
+ 
+-	for (i = 0; i < 16; i++)
++	for (i = 0; i < 1; i++) /* one attempt only: recreating EGL contexts aborts Mali fbdev */
+ 	{
+ 		int testColorBits, testDepthBits, testStencilBits;
+ 		int realColorBits[3];
+@@ -615,7 +610,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 					if (stencilBits == 24)
+ 						stencilBits = 16;
+ 					else if (stencilBits == 16)
+-						stencilBits = 8;
++						stencilBits = 0; /* AssaultCube/Tux: stencil 8 made Mali fbdev reject EGL config */
+ 			}
+ 		}
+ 
+@@ -660,27 +655,19 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, 1);
+ #endif
+ 
+-		SDL_GL_SetAttribute( SDL_GL_RED_SIZE, perChannelColorBits );
+-		SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, perChannelColorBits );
+-		SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, perChannelColorBits );
+-		SDL_GL_SetAttribute( SDL_GL_DEPTH_SIZE, testDepthBits );
+-		SDL_GL_SetAttribute( SDL_GL_STENCIL_SIZE, testStencilBits );
+-
+-		SDL_GL_SetAttribute( SDL_GL_MULTISAMPLEBUFFERS, samples ? 1 : 0 );
+-		SDL_GL_SetAttribute( SDL_GL_MULTISAMPLESAMPLES, samples );
+-
+-		if(r_stereoEnabled->integer)
+-		{
+-			glConfig.stereoEnabled = qtrue;
+-			SDL_GL_SetAttribute(SDL_GL_STEREO, 1);
+-		}
+-		else
+-		{
+-			glConfig.stereoEnabled = qfalse;
+-			SDL_GL_SetAttribute(SDL_GL_STEREO, 0);
+-		}
+-		
++		/* Exact SDL recipe from AssaultCube, proven on this Mali fbdev:
++		   reset all attributes, then only depth16/stencil0/no-MSAA/
++		   double-buffer.  Do not request RGBA8888, stereo or an explicit
++		   context profile/version: v3 did, and SDL_CreateWindow failed
++		   before gl4es even initialised. */
++		SDL_GL_ResetAttributes();
++		glConfig.stereoEnabled = qfalse;
++		SDL_GL_SetAttribute( SDL_GL_DEPTH_SIZE, 16 );
++		SDL_GL_SetAttribute( SDL_GL_STENCIL_SIZE, 0 );
++		SDL_GL_SetAttribute( SDL_GL_MULTISAMPLEBUFFERS, 0 );
++		SDL_GL_SetAttribute( SDL_GL_MULTISAMPLESAMPLES, 0 );
+ 		SDL_GL_SetAttribute( SDL_GL_DOUBLEBUFFER, 1 );
++		ri.Printf( PRINT_ALL, "PortMaster SDL recipe: flags=0x%x depth=16 stencil=0 msaa=0 double=1 context=default\n", flags );
+ 
+ #if 0 // if multisampling is enabled on X11, this causes create window to fail.
+ 		// If not allowing software GL, demand accelerated
+@@ -707,14 +694,12 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 					break;
+ 			}
+ 
+-			SDL_GL_SetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, contexts[type].profileMask );
+-			SDL_GL_SetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, contexts[type].majorVersion );
+-			SDL_GL_SetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, contexts[type].minorVersion );
++			/* No profile/version attributes (AssaultCube/Tux recipe). */
+ 
+ 			if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
+ 					glConfig.vidWidth, glConfig.vidHeight, flags ) ) == NULL )
+ 			{
+-				ri.Printf( PRINT_DEVELOPER, "SDL_CreateWindow failed: %s\n", SDL_GetError( ) );
++				ri.Printf( PRINT_ALL, "SDL_CreateWindow failed (single attempt, no EGL retry): %s\n", SDL_GetError( ) );
+ 				break;
+ 			}
+ 
+@@ -785,11 +770,9 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 			desiredMode.refresh_rate = glConfig.displayFrequency = ri.Cvar_VariableIntegerValue( "r_displayRefresh" );
+ 			desiredMode.driverdata = NULL;
+ 
+-			if( SDL_SetWindowDisplayMode( SDL_window, &desiredMode ) < 0 )
+-			{
+-				ri.Printf( PRINT_DEVELOPER, "SDL_SetWindowDisplayMode failed: %s\n", SDL_GetError( ) );
+-				continue;
+-			}
++			/* FULLSCREEN_DESKTOP already uses native mode. Never retry by
++			   recreating window/context if a mode request is rejected. */
++			ri.Printf( PRINT_DEVELOPER, "Keeping native desktop mode %dx%d\n", desiredMode.w, desiredMode.h );
+ 		}
+ 
+ 		SDL_SetWindowIcon( SDL_window, icon );
+@@ -1099,21 +1082,9 @@ void GLimp_Init( qboolean fixedFunction )
+ 	if(GLimp_StartDriverAndSetMode(r_mode->integer, r_fullscreen->integer, r_noborder->integer, fixedFunction))
+ 		goto success;
+ 
+-	// Try again, this time in a platform specific "safe mode"
+-	ri.Sys_GLimpSafeInit( );
+-
+-	if(GLimp_StartDriverAndSetMode(r_mode->integer, r_fullscreen->integer, qfalse, fixedFunction))
+-		goto success;
+-
+-	// Finally, try the default screen resolution
+-	if( r_mode->integer != R_MODE_FALLBACK )
+-	{
+-		ri.Printf( PRINT_ALL, "Setting r_mode %d failed, falling back on r_mode %d\n",
+-				r_mode->integer, R_MODE_FALLBACK );
+-
+-		if(GLimp_StartDriverAndSetMode(R_MODE_FALLBACK, qfalse, qfalse, fixedFunction))
+-			goto success;
+-	}
++	/* PortMaster/Mali fbdev: never retry window/EGL creation.  The old
++	   safe-mode/fallback retries recreated gl4es/EGL and aborted in
++	   mali_egl_winsys_fbdev close_fd (signal 6) after the first failure. */
+ 
+ 	// Nothing worked, give up
+ 	ri.Error( ERR_FATAL, "GLimp_Init() - could not load OpenGL subsystem" );

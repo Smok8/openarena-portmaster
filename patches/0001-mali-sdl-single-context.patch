@@ -1,0 +1,93 @@
+diff --git a/code/sdl/sdl_glimp.c b/code/sdl/sdl_glimp.c
+index d5c38f6..700a177 100644
+--- a/code/sdl/sdl_glimp.c
++++ b/code/sdl/sdl_glimp.c
+@@ -406,7 +406,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 	int samples;
+ 	int i = 0;
+ 	SDL_Surface *icon = NULL;
+-	Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL;
++	Uint32 flags = SDL_WINDOW_OPENGL; /* PortMaster/Mali fbdev: hidden window cannot create EGL surface */
+ 	SDL_DisplayMode desktopMode;
+ 	int display = 0;
+ 	int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
+@@ -508,7 +508,8 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 
+ 	if( fullscreen )
+ 	{
+-		flags |= SDL_WINDOW_FULLSCREEN;
++		/* Native desktop fullscreen: no mode switch on Mali fbdev. */
++		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+ 		glConfig.isFullscreen = qtrue;
+ 	}
+ 	else
+@@ -519,17 +520,11 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		glConfig.isFullscreen = qfalse;
+ 	}
+ 
+-	colorBits = r_colorbits->value;
+-	if ((!colorBits) || (colorBits >= 32))
+-		colorBits = 24;
+-
+-	if (!r_depthbits->value)
+-		depthBits = 24;
+-	else
+-		depthBits = r_depthbits->value;
+-
+-	stencilBits = r_stencilbits->value;
+-	samples = r_ext_multisample->value;
++	/* Fixed Mali/gl4es-friendly attributes; ignore stale config values. */
++	colorBits = 24;
++	depthBits = 16;
++	stencilBits = 8;
++	samples = 0;
+ 
+ 	numContexts = 0;
+ 
+@@ -588,7 +583,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		numContexts++;
+ 	}
+ 
+-	for (i = 0; i < 16; i++)
++	for (i = 0; i < 1; i++) /* one attempt only: recreating EGL contexts aborts Mali fbdev */
+ 	{
+ 		int testColorBits, testDepthBits, testStencilBits;
+ 		int realColorBits[3];
+@@ -660,9 +655,10 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, 1);
+ #endif
+ 
+-		SDL_GL_SetAttribute( SDL_GL_RED_SIZE, perChannelColorBits );
+-		SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, perChannelColorBits );
+-		SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, perChannelColorBits );
++		SDL_GL_SetAttribute( SDL_GL_RED_SIZE, 8 );
++		SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, 8 );
++		SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, 8 );
++		SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, 8 );
+ 		SDL_GL_SetAttribute( SDL_GL_DEPTH_SIZE, testDepthBits );
+ 		SDL_GL_SetAttribute( SDL_GL_STENCIL_SIZE, testStencilBits );
+ 
+@@ -714,7 +710,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 			if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
+ 					glConfig.vidWidth, glConfig.vidHeight, flags ) ) == NULL )
+ 			{
+-				ri.Printf( PRINT_DEVELOPER, "SDL_CreateWindow failed: %s\n", SDL_GetError( ) );
++				ri.Printf( PRINT_ALL, "SDL_CreateWindow failed (single attempt, no EGL retry): %s\n", SDL_GetError( ) );
+ 				break;
+ 			}
+ 
+@@ -785,11 +781,9 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 			desiredMode.refresh_rate = glConfig.displayFrequency = ri.Cvar_VariableIntegerValue( "r_displayRefresh" );
+ 			desiredMode.driverdata = NULL;
+ 
+-			if( SDL_SetWindowDisplayMode( SDL_window, &desiredMode ) < 0 )
+-			{
+-				ri.Printf( PRINT_DEVELOPER, "SDL_SetWindowDisplayMode failed: %s\n", SDL_GetError( ) );
+-				continue;
+-			}
++			/* FULLSCREEN_DESKTOP already uses native mode. Never retry by
++			   recreating window/context if a mode request is rejected. */
++			ri.Printf( PRINT_DEVELOPER, "Keeping native desktop mode %dx%d\n", desiredMode.w, desiredMode.h );
+ 		}
+ 
+ 		SDL_SetWindowIcon( SDL_window, icon );

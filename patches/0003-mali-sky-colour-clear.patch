@@ -1,0 +1,19 @@
+diff --git a/code/renderergl1/tr_backend.c b/code/renderergl1/tr_backend.c
+index ed06d14..958c7a1 100644
+--- a/code/renderergl1/tr_backend.c
++++ b/code/renderergl1/tr_backend.c
+@@ -439,7 +439,13 @@ void RB_BeginDrawingView (void) {
+ 	// ensures that depth writes are enabled for the depth clear
+ 	GL_State( GLS_DEFAULT );
+ 	// clear relevant buffers
+-	clearBits = GL_DEPTH_BUFFER_BIT;
++	// PortMaster/Mali (Smok): clear colour every frame too. On some maps
++	// the sky shader leaves the sky region unpainted through gl4es, and
++	// without a colour clear that region shows the previous frame
++	// (hall-of-mirrors trail when looking up). The sky still draws over
++	// the black clear where it works; tile GPUs clear almost for free.
++	clearBits = GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT;
++	qglClearColor( 0.0f, 0.0f, 0.0f, 1.0f );
+ 
+ 	if ( r_measureOverdraw->integer || r_shadows->integer == 2 )
+ 	{
