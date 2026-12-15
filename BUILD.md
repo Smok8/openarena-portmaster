@@ -197,3 +197,9 @@ bots offline. No publicado; POC para prueba en hardware de Gabriel.
 - Causa estela: ioquake3 solo limpia profundidad; si el shader del cielo no pinta vía gl4es/Mali en ese mapa, queda el frame anterior. Arreglo en renderer (`patches/0003-mali-sky-colour-clear.patch`): limpiar también color (negro) cada frame en `RB_BeginDrawingView`. El cielo válido se dibuja encima; no hace falta `r_fastsky 1` ni quitar `LIBGL_BATCH`. Recompilado nativo aarch64 en Oracle, solo `renderer_opengl1.so`.
 - Causa aviso: `PRINT_DEVELOPER` en `tr_mesh.c`, visible por `developer 1` del lanzador. v7 pone `developer 0`. Skin Tony oficial solo define `u_body`; aviso inofensivo.
 - Completa v7 MD5 `43dae3b94c2bff950a72a6512dfc52a9`, parche v7 MD5 `72510fc8c49381c769f7e452d93e7af8`. Validador OK, diff v6→v7 solo OpenArena.sh/README/renderer. Oracle: dedicado oa_dm1 bot Sarge OK con renderer v7 presente; cielo/Mali solo hardware.
+
+## v1.0 (2026-12-15): controles + publicación
+- Gabriel en hardware: cielo perfecto, sin aviso rojo. Aceptar era B y atrás A: gptokeyb nombra por posición (a=south=rótulo B, b=east=rótulo A); cruzado en openarena.gptk (a=esc, b=enter). Rótulo A confirma/salta, B atrás/pausa; resto igual.
+- Select marcador desaparecía al soltar (+scores): toggle vstr oa_scores en autoexec.cfg, pulsar on/off. cg_drawFPS 0 en v1.0.
+- Completa openarena-portmaster-v1.0.zip 412.491.550 B, 39 entradas, MD5 ea89fff491396498f04a051ccbf5bd8f, SHA-256 5e73315536cb941519bf890a1898b90d770a7d97cfbecd46046f498436825091, validador OK, DT_NEEDED sin faltantes.
+- Parche v1.0 desde v7 MD5 7586e90b76a0e409d75873c17e6db370. Mod OAX aparte, Telegram largo/corto y github-repo/ listos. Oracle SSH rechazó clave en esta sesión: sin prueba Oracle nueva; binarios idénticos a v7 probada en hardware salvo config.
