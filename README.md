@@ -66,11 +66,20 @@ partida personalizada (skirmish) para elegir modo, mapa y bots: deathmatch,
 deathmatch por equipos, capturar la bandera, eliminación, dominación
 y más.
 
+## 🏠 Jugar en red local (LAN) con varias consolas
+
+La gracia del port: varias consolas en la misma Wi-Fi, todos con
+mando. Una crea la partida (**Multiplayer → Create**, Dedicated: No)
+y las demás entran por **Multiplayer → Join → Local**, o por IP con
+puerto UDP 27960. Bots para rellenar, servidor dedicado incluido y
+solución de problemas, paso a paso en [MANUAL-LAN.md](MANUAL-LAN.md).
+Aún sin probar entre dos consolas reales: feedback bienvenido.
+
 ## 🌐 Jugar online
 
 Con Wi-Fi conectado, desde el menú multijugador: buscar servidores o
-conectar por IP. El cliente puede crear partida local con bots; el online aún está
-sin probar en hardware, feedback bienvenido.
+conectar por IP. El online por internet aún está sin probar en
+hardware, feedback bienvenido.
 
 ## 🧩 Mods y contenido de la comunidad
 
