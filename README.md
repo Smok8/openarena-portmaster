@@ -120,3 +120,10 @@ Port de Smok, hecho para aprender y compartir con amigos.
 ## 📦 Release v1.0
 
 `openarena-portmaster-v1.0.zip` — MD5 `ea89fff491396498f04a051ccbf5bd8f`. Parche desde v7 y mod OAX Beta 52 como paquetes aparte en la release.
+
+## 🛠️ Cómo se hizo
+
+Compilación nativa aarch64, receta SDL para Mali, parches, controles,
+empaquetado y pruebas, todo contado en [COMO-SE-HIZO.md](COMO-SE-HIZO.md).
+Diario técnico por versión en [BUILD.md](BUILD.md) y parches fuente en
+[`patches/`](patches/).
