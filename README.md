@@ -1,5 +1,10 @@
 # 🏟️ OpenArena para PortMaster
 
+📸 **Capturas del port (640×480):**
+
+![Portada](screenshots/cover.png)
+![En juego](screenshots/screenshot.png)
+
 ![OpenArena 0.8.8 en partida](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/OpenArena_0.8.8_rocket.jpg/250px-OpenArena_0.8.8_rocket.jpg)
 
 📸 Captura del juego 0.8.8 (Wikimedia Commons); la captura real en la
